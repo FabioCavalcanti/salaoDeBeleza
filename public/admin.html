@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraStudio Pro | Dashboard Administrativo & CMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Tela de Login -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">✦ AuraStudio Pro</div>
+      <h1>Acesso Administrativo</h1>
+      <p>Gerencie todo o site, agendamentos, WhatsApp, financeiro e relatórios em um só lugar.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" value="admin@aurastudio.com.br" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" value="Admin@2026" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar no Painel</button>
+      </form>
+      <div class="login-hint">
+        <a href="/">← Voltar para o site público</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aplicação Dashboard -->
+  <div id="adminApp" class="admin-layout hidden">
+    <aside class="sidebar no-print" id="sidebar">
+      <div class="sidebar-header">
+        <strong id="sidebarBrand">AuraStudio Pro</strong>
+        <small>Painel Multi-Segmento</small>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-tab="overview">📊 Visão Geral</button>
+        <button class="nav-item" data-tab="appointments">📅 Agenda</button>
+        <button class="nav-item" data-tab="staff-portal">💼 Portal do Profissional</button>
+        <button class="nav-item" data-tab="cms">🎨 Editor do Site (CMS)</button>
+        <button class="nav-item" data-tab="services">✨ Serviços & Procedimentos</button>
+        <button class="nav-item" data-tab="products">🧴 Estoque, Fornecedores & Cupons</button>
+        <button class="nav-item" data-tab="staff">👥 Equipe</button>
+        <button class="nav-item" data-tab="media">🖼️ Galeria, Depoimentos & FAQ</button>
+        <button class="nav-item" data-tab="clients">💎 Clientes (CRM)</button>
+        <button class="nav-item" data-tab="finance">💰 Caixa & Financeiro</button>
+        <button class="nav-item" data-tab="whatsapp">🤖 Agente WhatsApp</button>
+        <button class="nav-item" data-tab="reports">🖨️ Relatórios Profissionais</button>
+        <button class="nav-item" data-tab="users">🔐 Usuários & Backup</button>
+        <button class="nav-item" data-tab="manual">📘 Manual & Instalação</button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn btn-outline btn-sm btn-block">🌐 Ver Site Ao Vivo</a>
+        <button id="logoutBtn" class="btn btn-danger-outline btn-sm btn-block">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button id="toggleSidebarBtn" class="btn btn-outline btn-sm mobile-only">☰</button>
+          <h2 id="pageTitle">Visão Geral</h2>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="toggleDarkModeBtn" class="btn btn-outline btn-sm" title="Alternar Modo Escuro/Claro">🌙 Tema</button>
+          <span class="live-sync-pill" title="Qualquer alteração publicada reflete imediatamente no site público via SSE">
+            <span class="pulse-dot"></span> Site Sincronizado ao Vivo
+          </span>
+          <span id="userBadge" class="user-badge"></span>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <!-- ABA: VISÃO GERAL (CENTRAL DE COMANDO DO DONO) -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="owner-hero-bar">
+            <div>
+              <h3>👋 Painel Executivo do Dia</h3>
+              <p class="muted">Visão clara do caixa, agenda, entregas e ações prioritárias sem distrações.</p>
+            </div>
+            <div class="owner-quick-jumps">
+              <button type="button" class="btn btn-outline btn-sm jump-tab-btn" data-tab="appointments">📅 Agenda</button>
+              <button type="button" class="btn btn-outline btn-sm jump-tab-btn" data-tab="finance">🏦 Caixa & Repasses</button>
+              <button type="button" class="btn btn-outline btn-sm jump-tab-btn" data-tab="reports">🖨️ Relatórios</button>
+            </div>
+          </div>
+
+          <!-- Zona 1: Pulso do Dia (4 KPIs essenciais) -->
+          <div class="kpi-grid" id="overviewKpis"></div>
+
+          <!-- Zona 2: Central de Ações Prioritárias + Agenda de Hoje -->
+          <div class="two-col">
+            <div class="card action-center-card">
+              <div class="card-header">
+                <h3>⚡ O Que Precisa da Sua Atenção Agora</h3>
+                <span id="actionCountBadge" class="badge badge-pendente">0</span>
+              </div>
+              <div id="ownerActionCenter" class="action-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>📅 Próximos Atendimentos</h3>
+                <button type="button" class="btn btn-outline btn-sm jump-tab-btn" data-tab="appointments">Ver Todos</button>
+              </div>
+              <div class="table-wrap" id="overviewRecentAppts"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: AGENDA -->
+        <section id="tab-appointments" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3>Novo Agendamento Manual (Múltiplos Procedimentos)</h3>
+              <span id="adminApptTotalBadge" class="user-badge">Total: R$ 0,00 • 0 min</span>
+            </div>
+            <form id="adminApptForm" class="grid-form">
+              <input type="text" id="apptClientName" placeholder="Nome do Cliente" required />
+              <input type="tel" id="apptClientPhone" placeholder="WhatsApp (DDD + Número)" required />
+              <select id="apptServiceId" multiple size="3" title="Segure Ctrl para selecionar vários procedimentos" required></select>
+              <select id="apptStaffId"></select>
+              <input type="date" id="apptDate" required />
+              <input type="time" id="apptTime" value="10:00" required />
+              <button type="submit" class="btn btn-primary">+ Criar & Notificar WhatsApp</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>🗓️ Grade Visual por Profissional (Horários & Valores)</h3>
+              <div class="upload-row">
+                <input type="date" id="agendaBoardDate" class="input-sm" />
+              </div>
+            </div>
+            <div id="agendaVisualBoard" class="agenda-board"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>📋 Todos os Agendamentos</h3>
+              <select id="filterApptStatus" class="input-sm">
+                <option value="">Todos os Status</option>
+                <option value="pendente">Pendente</option>
+                <option value="confirmado">Confirmado</option>
+                <option value="concluido">Concluído</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div class="table-wrap" id="appointmentsTableWrap"></div>
+          </div>
+
+          <div class="card">
+            <h3>🚫 Bloqueios de Horários, Folgas & Feriados</h3>
+            <form id="scheduleBlockForm" class="grid-form">
+              <select id="blkStaffId"><option value="">Todo o Salão (Feriado/Fechado)</option></select>
+              <input type="date" id="blkDate" required />
+              <input type="time" id="blkStart" value="09:00" required />
+              <input type="time" id="blkEnd" value="21:00" required />
+              <input type="text" id="blkReason" placeholder="Motivo (ex: Folga, Almoço, Feriado)" required />
+              <button type="submit" class="btn btn-outline">+ Bloquear Horário</button>
+            </form>
+            <div class="table-wrap" id="scheduleBlocksWrap" style="margin-top:12px;"></div>
+          </div>
+        </section>
+
+        <!-- ABA: EDITOR DO SITE (CMS) -->
+        <section id="tab-cms" class="tab-panel">
+          <div class="card">
+            <div class="card-header"><h3>🚀 Troca Rápida de Segmento (Multi-Nicho)</h3></div>
+            <p class="muted">Escolha o segmento do negócio para adaptar automaticamente terminologia, cores sugeridas e textos iniciais do site:</p>
+            <div class="segment-buttons">
+              <button class="btn btn-outline apply-segment" data-seg="barbearia">💈 Barbearia</button>
+              <button class="btn btn-outline apply-segment" data-seg="beleza">💄 Beleza & Salão</button>
+              <button class="btn btn-outline apply-segment" data-seg="estetica">✨ Clínica de Estética</button>
+              <button class="btn btn-outline apply-segment" data-seg="spa">🌿 Spa & Bem-Estar</button>
+            </div>
+          </div>
+
+          <form id="cmsForm" class="cms-sections">
+            <div class="card">
+              <h3>Identidade & Tema Visual</h3>
+              <div class="grid-form">
+                <div class="field"><label>Nome da Marca</label><input type="text" id="cmsBrandName" /></div>
+                <div class="field"><label>Slogan</label><input type="text" id="cmsBrandSlogan" /></div>
+                <div class="field">
+                  <label>Logo (URL ou Upload)</label>
+                  <div class="upload-row">
+                    <input type="text" id="cmsLogoUrl" placeholder="https://..." />
+                    <input type="file" class="img-uploader" data-target="cmsLogoUrl" accept="image/*" />
+                  </div>
+                </div>
+                <div class="field color-row">
+                  <div><label>Cor Primária</label><input type="color" id="cmsColorPrimary" /></div>
+                  <div><label>Cor Fundo</label><input type="color" id="cmsColorBg" /></div>
+                  <div><label>Cor Cards</label><input type="color" id="cmsColorSurface" /></div>
+                  <div><label>Cor Texto</label><input type="color" id="cmsColorText" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Seção Hero (Topo do Site) & Sobre</h3>
+              <div class="grid-form">
+                <div class="field"><label>Selo (Badge)</label><input type="text" id="cmsHeroBadge" /></div>
+                <div class="field"><label>Título Principal</label><input type="text" id="cmsHeroTitle" /></div>
+                <div class="field full"><label>Subtítulo</label><input type="text" id="cmsHeroSubtitle" /></div>
+                <div class="field">
+                  <label>Imagem de Fundo Hero</label>
+                  <div class="upload-row">
+                    <input type="text" id="cmsHeroBg" />
+                    <input type="file" class="img-uploader" data-target="cmsHeroBg" accept="image/*" />
+                  </div>
+                </div>
+                <div class="field"><label>Texto Botão CTA</label><input type="text" id="cmsHeroCta" /></div>
+                <div class="field"><label>Título Sobre</label><input type="text" id="cmsAboutTitle" /></div>
+                <div class="field">
+                  <label>Imagem Seção Sobre</label>
+                  <div class="upload-row">
+                    <input type="text" id="cmsAboutImg" />
+                    <input type="file" class="img-uploader" data-target="cmsAboutImg" accept="image/*" />
+                  </div>
+                </div>
+                <div class="field full"><label>Descrição Sobre</label><textarea id="cmsAboutDesc" rows="3"></textarea></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Contato, Redes Sociais & SEO Completo</h3>
+              <div class="grid-form">
+                <div class="field"><label>Telefone</label><input type="text" id="cmsPhone" /></div>
+                <div class="field"><label>WhatsApp (somente dígitos, ex: 5511999998888)</label><input type="text" id="cmsWhatsapp" /></div>
+                <div class="field"><label>E-mail</label><input type="email" id="cmsEmail" /></div>
+                <div class="field"><label>Endereço Completo</label><input type="text" id="cmsAddress" /></div>
+                <div class="field"><label>Horário de Funcionamento</label><input type="text" id="cmsHours" /></div>
+                <div class="field"><label>Instagram URL</label><input type="text" id="cmsInstagram" /></div>
+                <div class="field"><label>SEO Title</label><input type="text" id="cmsSeoTitle" /></div>
+                <div class="field"><label>SEO Keywords</label><input type="text" id="cmsSeoKeywords" /></div>
+                <div class="field full"><label>SEO Meta Description</label><textarea id="cmsSeoDesc" rows="2"></textarea></div>
+                <div class="field full">
+                  <label><input type="checkbox" id="cmsPromoEnabled" style="width:auto;margin-right:6px;" /> Exibir Faixa Promocional no Topo do Site</label>
+                  <input type="text" id="cmsPromoText" placeholder="Ex: ✨ Semana VIP: use BEMVINDO10 e ganhe 10% OFF!" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">💾 Salvar Alterações e Publicar no Site</button>
+          </form>
+
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header">
+              <h3>🔗 Link na Bio (/bio) & QR Code de Balcão</h3>
+              <a href="/bio" target="_blank" class="btn btn-outline btn-sm">Abrir /bio</a>
+            </div>
+            <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+              <img id="bioQrImg" src="" alt="QR Code Agendamento" style="width:150px;height:150px;border-radius:12px;border:1px solid var(--border);padding:6px;background:#fff;" />
+              <div>
+                <p><strong>Link pronto para Instagram/TikTok:</strong> <code id="bioUrlText"></code></p>
+                <p class="muted" style="margin:8px 0;">Imprima este QR Code e cole no espelho ou balcão da recepção para clientes agendarem na hora.</p>
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimir Cartão QR Code</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: SERVIÇOS & PROCEDIMENTOS -->
+        <section id="tab-services" class="tab-panel">
+          <div class="card">
+            <h3>Cadastrar Novo Serviço / Procedimento</h3>
+            <form id="serviceForm" class="grid-form">
+              <input type="text" id="srvName" placeholder="Nome (ex: Corte Signature ou Limpeza de Pele)" required />
+              <input type="text" id="srvCategory" placeholder="Categoria (ex: Barbearia, Cabelos, Estética)" required />
+              <input type="number" step="0.01" id="srvPrice" placeholder="Preço (R$)" required />
+              <input type="number" id="srvDuration" placeholder="Duração (min)" value="45" required />
+              <input type="number" id="srvCommission" placeholder="Comissão (%)" value="45" />
+              <div class="upload-row">
+                <input type="text" id="srvImage" placeholder="URL da Imagem" />
+                <input type="file" class="img-uploader" data-target="srvImage" accept="image/*" />
+              </div>
+              <textarea id="srvDesc" class="full" rows="2" placeholder="Descrição detalhada..."></textarea>
+              <button type="submit" class="btn btn-primary">+ Adicionar ao Catálogo</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Catálogo Atual</h3>
+            <div class="table-wrap" id="servicesTableWrap"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>💎 Clubes VIP & Planos Recorrentes</h3>
+              <form id="planForm" class="grid-form">
+                <input type="text" id="plnName" placeholder="Nome do Plano (ex: Clube Barber VIP)" required />
+                <input type="number" step="0.01" id="plnPrice" placeholder="Valor (R$)" required />
+                <select id="plnCycle">
+                  <option value="Mensal">Mensal</option>
+                  <option value="Trimestral">Trimestral</option>
+                  <option value="Pacote">Pacote de Sessões</option>
+                </select>
+                <input type="text" id="plnBenefits" class="full" placeholder="Benefícios inclusos..." required />
+                <button type="submit" class="btn btn-primary full">+ Criar Plano VIP</button>
+              </form>
+              <div class="table-wrap" id="plansTableWrap" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <h3>🎁 Vale-Presentes (Gift Cards Emitidos)</h3>
+              <div class="table-wrap" id="giftCardsTableWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: PRODUTOS, ESTOQUE, FORNECEDORES & CUPONS -->
+        <section id="tab-products" class="tab-panel">
+          <div class="two-col">
+            <div class="card">
+              <h3>🚚 Cadastrar Fornecedor</h3>
+              <form id="supplierForm" class="grid-form">
+                <input type="text" id="supName" placeholder="Empresa / Distribuidora" required />
+                <input type="text" id="supContact" placeholder="Nome do Vendedor" />
+                <input type="tel" id="supPhone" placeholder="WhatsApp (DDD + Número)" />
+                <input type="email" id="supEmail" placeholder="E-mail de Pedidos" />
+                <input type="text" id="supCategory" placeholder="Linha de Produtos" value="Cosméticos & Barbearia" />
+                <button type="submit" class="btn btn-primary">+ Cadastrar Fornecedor</button>
+              </form>
+              <div class="table-wrap" id="suppliersTableWrap" style="margin-top:16px;"></div>
+            </div>
+
+            <div class="card">
+              <h3>🧴 Cadastrar Produto (Home Care)</h3>
+              <form id="productForm" class="grid-form">
+                <input type="text" id="prdName" placeholder="Nome do Produto (ex: Pomada Matte)" required />
+                <input type="text" id="prdCategory" placeholder="Categoria" value="Home Care" required />
+                <input type="number" step="0.01" id="prdPrice" placeholder="Preço Venda (R$)" required />
+                <input type="number" step="0.01" id="prdCost" placeholder="Preço Custo (R$)" value="0" />
+                <input type="number" id="prdStock" placeholder="Estoque Inicial" value="10" required />
+                <input type="number" id="prdMinStock" placeholder="Estoque Mínimo" value="3" required />
+                <select id="prdSupplierId" class="full"><option value="">Selecione o Fornecedor...</option></select>
+                <div class="upload-row full">
+                  <input type="text" id="prdImageUrl" placeholder="URL da Foto do Produto (opcional)" />
+                  <input type="file" class="img-uploader" data-target="prdImageUrl" accept="image/*" />
+                </div>
+                <button type="submit" class="btn btn-primary">+ Cadastrar Produto</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🛍️ Pedidos Online (Loja & Fases de Entrega)</h3>
+            </div>
+            <div class="table-wrap" id="storeOrdersTableWrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>📦 Controle de Estoque, Margem & Edição de Preço (1 a 1)</h3>
+            </div>
+            <div class="table-wrap" id="productsTableWrap"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>🛒 Venda Direta ao Cliente (Saída de Estoque)</h3>
+              <form id="sellProductForm" class="grid-form">
+                <select id="sellProductId" class="full" required></select>
+                <input type="number" id="sellQty" placeholder="Qtd." min="1" value="1" required />
+                <select id="sellPaymentMethod">
+                  <option value="PIX">PIX</option>
+                  <option value="Cartão Crédito">Cartão Crédito</option>
+                  <option value="Cartão Débito">Cartão Débito</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                </select>
+                <input type="text" id="sellClientName" class="full" placeholder="Nome do Cliente (opcional)" value="Cliente Balcão" />
+                <button type="submit" class="btn btn-primary full">✓ Finalizar Venda & Baixar Estoque</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>📈 Reajuste de Preços por Grupo / Categoria</h3>
+              <form id="bulkPriceForm" class="grid-form">
+                <select id="bulkCategory" class="full" required></select>
+                <select id="bulkMode">
+                  <option value="percent">Percentual (%)</option>
+                  <option value="fixed">Valor Fixo (R$)</option>
+                </select>
+                <input type="number" step="0.01" id="bulkAmount" placeholder="Ex: 10 (p/ +10% ou +R$ 10)" required />
+                <button type="submit" class="btn btn-primary full">⚡ Aplicar Reajuste no Grupo</button>
+              </form>
+              <p id="bulkPreviewHint" class="muted" style="margin-top:10px;"></p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>📥 Entrada Rápida de Estoque (Nota / Reposição)</h3>
+              <form id="stockEntryForm" class="grid-form">
+                <select id="entryProductId" class="full" required></select>
+                <input type="number" id="entryQty" placeholder="Qtd. Recebida" min="1" required />
+                <input type="number" step="0.01" id="entryCost" placeholder="Custo Unitário (R$)" />
+                <input type="text" id="entryNote" class="full" placeholder="Nº Nota Fiscal / Observação (opcional)" />
+                <button type="submit" class="btn btn-primary">+ Dar Entrada no Estoque</button>
+              </form>
+              <div class="table-wrap" id="stockEntriesWrap" style="margin-top:14px;"></div>
+            </div>
+
+            <div class="card">
+              <h3>🎟️ Cupons Promocionais</h3>
+              <form id="couponForm" class="grid-form">
+                <input type="text" id="cpnCode" placeholder="Código (ex: VIP20)" required />
+                <input type="number" id="cpnDiscount" placeholder="Desconto (%)" value="10" required />
+                <input type="text" id="cpnDesc" class="full" placeholder="Descrição da promoção" required />
+                <button type="submit" class="btn btn-primary">+ Criar Cupom</button>
+              </form>
+              <div class="table-wrap" id="couponsTableWrap" style="margin-top:16px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: EQUIPE -->
+        <section id="tab-staff" class="tab-panel">
+          <div class="card">
+            <h3>Adicionar Profissional</h3>
+            <form id="staffForm" class="grid-form">
+              <input type="text" id="stfName" placeholder="Nome Completo" required />
+              <input type="text" id="stfRole" placeholder="Especialidade / Cargo" required />
+              <input type="tel" id="stfPhone" placeholder="WhatsApp" />
+              <input type="number" id="stfCommission" placeholder="Comissão (%)" value="45" />
+              <div class="upload-row full">
+                <input type="text" id="stfPhoto" placeholder="URL da Foto" />
+                <input type="file" class="img-uploader" data-target="stfPhoto" accept="image/*" />
+              </div>
+              <textarea id="stfBio" class="full" rows="2" placeholder="Mini biografia..."></textarea>
+              <button type="submit" class="btn btn-primary">+ Cadastrar Profissional</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Equipe Cadastrada</h3>
+            <div class="table-wrap" id="staffTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ABA: GALERIA, DEPOIMENTOS & FAQ -->
+        <section id="tab-media" class="tab-panel">
+          <div class="two-col">
+            <div class="card">
+              <h3>Adicionar Foto à Galeria</h3>
+              <form id="galleryForm" class="grid-form">
+                <input type="text" id="galTitle" placeholder="Legenda da Foto" required />
+                <input type="text" id="galCategory" placeholder="Categoria" value="Estrutura" />
+                <div class="upload-row full">
+                  <input type="text" id="galUrl" placeholder="URL da Foto (ou Depois)" required />
+                  <input type="file" class="img-uploader" data-target="galUrl" accept="image/*" />
+                </div>
+                <div class="upload-row full">
+                  <input type="text" id="galBeforeUrl" placeholder="URL Foto 'Antes' (opcional p/ Comparador)" />
+                  <input type="file" class="img-uploader" data-target="galBeforeUrl" accept="image/*" />
+                </div>
+                <button type="submit" class="btn btn-primary">+ Adicionar Foto</button>
+              </form>
+              <div id="galleryListWrap" class="mini-list"></div>
+            </div>
+
+            <div class="card">
+              <h3>Adicionar Depoimento & FAQ</h3>
+              <form id="testimonialForm" class="grid-form">
+                <input type="text" id="tstAuthor" placeholder="Nome do Cliente" required />
+                <input type="text" id="tstService" placeholder="Serviço Realizado" />
+                <textarea id="tstContent" class="full" rows="2" placeholder="Texto do depoimento..." required></textarea>
+                <button type="submit" class="btn btn-primary">+ Salvar Depoimento</button>
+              </form>
+              <hr class="sep" />
+              <form id="faqForm" class="grid-form">
+                <input type="text" id="faqQuestion" class="full" placeholder="Pergunta Frequente" required />
+                <textarea id="faqAnswer" class="full" rows="2" placeholder="Resposta..." required></textarea>
+                <button type="submit" class="btn btn-outline">+ Salvar FAQ</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: CLIENTES (CRM) -->
+        <section id="tab-clients" class="tab-panel">
+          <div class="card">
+            <h3>Cadastrar Cliente (CRM)</h3>
+            <form id="clientForm" class="grid-form">
+              <input type="text" id="cliName" placeholder="Nome Completo" required />
+              <input type="tel" id="cliPhone" placeholder="WhatsApp" required />
+              <input type="email" id="cliEmail" placeholder="E-mail" />
+              <input type="date" id="cliBirth" title="Data de Nascimento" />
+              <input type="text" id="cliPrefs" class="full" placeholder="Preferências, alergias ou observações VIP..." />
+              <button type="submit" class="btn btn-primary">+ Cadastrar Cliente</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Base de Clientes</h3>
+            <div class="table-wrap" id="clientsTableWrap"></div>
+          </div>
+
+          <div class="card">
+            <h3>📋 Ficha de Anamnese & Histórico Técnico (Estética / Colorimetria)</h3>
+            <form id="anamnesisForm" class="grid-form">
+              <select id="anaClientId" required></select>
+              <input type="text" id="anaStaff" placeholder="Profissional Responsável" />
+              <input type="text" id="anaType" placeholder="Tipo de Pele / Cabelo" />
+              <input type="text" id="anaAllergies" placeholder="Alergias / Restrições" />
+              <input type="text" id="anaFormula" class="full" placeholder="Fórmula Técnica (ex: Coloração 7.1 + OX 20vol / Protocolo LED)" />
+              <textarea id="anaNotes" class="full" rows="2" placeholder="Observações clínicas / evolução..."></textarea>
+              <button type="submit" class="btn btn-primary">+ Salvar Ficha Técnica</button>
+            </form>
+            <div class="table-wrap" id="anamnesisTableWrap" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- ABA: CAIXA, REPASSES & FINANCEIRO -->
+        <section id="tab-finance" class="tab-panel">
+          <div class="two-col">
+            <!-- Controle de Caixa Diário -->
+            <div class="card">
+              <div class="card-header">
+                <h3>🏦 Controle de Caixa Diário</h3>
+                <span id="cashStatusBadge" class="badge badge-pendente">Verificando...</span>
+              </div>
+              <div id="cashBreakdownBox" class="kpi-grid" style="margin-bottom:14px;"></div>
+              <div id="cashActionsArea"></div>
+            </div>
+
+            <!-- Pagamentos aos Profissionais (Repasse de Comissões) -->
+            <div class="card">
+              <div class="card-header">
+                <h3>🤝 Pagamentos aos Profissionais</h3>
+              </div>
+              <p class="muted" style="margin-bottom:10px;">Comissões acumuladas nos atendimentos concluídos prontas para repasse.</p>
+              <div class="table-wrap" id="payoutsTableWrap"></div>
+              <div id="payoutReceiptBox" class="hidden" style="margin-top:12px;padding:12px;border:1px dashed #9ca3af;border-radius:10px;background:#fafafa;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Lançamento Financeiro Avulso</h3>
+            <form id="txForm" class="grid-form">
+              <select id="txType" required>
+                <option value="receita">Receita (+)</option>
+                <option value="despesa">Despesa (-)</option>
+                <option value="comissao">Comissão (-)</option>
+              </select>
+              <input type="text" id="txCategory" placeholder="Categoria (ex: Serviços, Insumos)" required />
+              <input type="text" id="txDesc" placeholder="Descrição" required />
+              <input type="number" step="0.01" id="txAmount" placeholder="Valor (R$)" required />
+              <select id="txMethod">
+                <option value="PIX">PIX</option>
+                <option value="Cartão Crédito">Cartão Crédito</option>
+                <option value="Cartão Débito">Cartão Débito</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Transferência">Transferência</option>
+              </select>
+              <input type="date" id="txDate" required />
+              <button type="submit" class="btn btn-primary">+ Registrar Lançamento</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Movimentações Financeiras</h3>
+            <div class="table-wrap" id="financeTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ABA: AGENTE WHATSAPP & AUTOMAÇÕES -->
+        <section id="tab-whatsapp" class="tab-panel">
+          <div class="two-col">
+            <div class="card">
+              <h3>⚙️ Configuração do Provedor WhatsApp</h3>
+              <form id="waConfigForm" class="grid-form">
+                <div class="field full">
+                  <label>Modo de Integração</label>
+                  <select id="waProvider">
+                    <option value="wa_me">Link Direto Inteligente (wa.me + Registro)</option>
+                    <option value="evolution">Evolution API (WhatsApp Não-Oficial)</option>
+                    <option value="cloud_api">WhatsApp Cloud API Oficial (Meta)</option>
+                    <option value="webhook">Webhook Externo (n8n / Make / Zapier)</option>
+                  </select>
+                </div>
+                <div class="field"><label>URL da API / Webhook</label><input type="text" id="waApiUrl" placeholder="https://api.seuservidor.com" /></div>
+                <div class="field"><label>Token / API Key</label><input type="password" id="waApiToken" placeholder="Seu token secreto" /></div>
+                <div class="field"><label>Nome da Instância</label><input type="text" id="waInstance" /></div>
+                <div class="field"><label>Saudação Botão Flutuante</label><input type="text" id="waGreeting" /></div>
+                <button type="submit" class="btn btn-primary full">Salvar Configuração WhatsApp</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>🤖 Simulador do Agente de Triagem 24/7</h3>
+              <p class="muted">Teste como o agente responde a mensagens de clientes (ex: "Olá", "Quais os valores?", "Quero agendar", "Endereço", "Falar com atendente").</p>
+              <div id="botChatBox" class="bot-chat-box"></div>
+              <form id="botSimForm" class="upload-row">
+                <input type="text" id="botInputMsg" placeholder="Digite como um cliente no WhatsApp..." required />
+                <button type="submit" class="btn btn-primary">Enviar</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🔄 Fluxos de Automação & Templates</h3>
+            <p class="muted">Variáveis disponíveis: <code>{{nome}}</code>, <code>{{servico}}</code>, <code>{{profissional}}</code>, <code>{{data}}</code>, <code>{{hora}}</code>, <code>{{valor}}</code>, <code>{{marca}}</code></p>
+            <div id="automationFlowsWrap"></div>
+          </div>
+
+          <div class="card">
+            <h3>📜 Logs Recentes de Disparos</h3>
+            <div class="table-wrap" id="automationLogsWrap"></div>
+          </div>
+        </section>
+
+        <!-- ABA: RELATÓRIOS PROFISSIONAIS (VISUALIZAÇÃO + IMPRESSÃO A4) -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="card no-print report-toolbar">
+            <div class="toolbar-row">
+              <div class="field"><label>Data Inicial</label><input type="date" id="repStart" /></div>
+              <div class="field"><label>Data Final</label><input type="date" id="repEnd" /></div>
+              <div class="field">
+                <label>Tipo de Relatório</label>
+                <select id="repType">
+                  <option value="executivo">1. Relatório Gerencial Executivo</option>
+                  <option value="financeiro">2. Relatório Financeiro & Comissões</option>
+                  <option value="agendamentos">3. Relatório de Agendamentos</option>
+                  <option value="clientes">4. Relatório de Clientes & Retenção (CRM)</option>
+                  <option value="automacoes">5. Relatório de Automações WhatsApp</option>
+                </select>
+              </div>
+              <div class="toolbar-actions">
+                <button id="generateReportBtn" class="btn btn-primary">Atualizar Relatório</button>
+                <button id="printReportBtn" class="btn btn-outline">🖨️ Imprimir / PDF</button>
+                <button id="exportCsvBtn" class="btn btn-outline">📥 Exportar CSV</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Folha Editorial de Relatório -->
+          <div class="report-sheet" id="reportSheet">
+            <div class="report-letterhead">
+              <div>
+                <h2 id="repBrandTitle">AuraStudio Pro</h2>
+                <p id="repBrandContact"></p>
+              </div>
+              <div class="report-meta-right">
+                <strong id="repDocTitle">RELATÓRIO GERENCIAL</strong>
+                <span id="repPeriodLabel"></span>
+                <small id="repGeneratedAt"></small>
+              </div>
+            </div>
+            <div id="reportBody"></div>
+            <div class="report-footer">
+              <span>Documento gerado eletronicamente pelo Sistema AuraStudio Pro</span>
+              <span>Uso Administrativo & Gerencial</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: PORTAL DO PROFISSIONAL -->
+        <section id="tab-staff-portal" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3>💼 Portal do Profissional — Minha Agenda & Comissões</h3>
+              <select id="portalStaffSelect" class="input-sm" style="max-width:260px;"></select>
+            </div>
+            <div class="kpi-grid" id="portalKpis" style="margin-bottom:16px;"></div>
+            <div class="table-wrap" id="portalApptsWrap"></div>
+          </div>
+        </section>
+
+        <!-- ABA: USUÁRIOS, PERMISSÕES & BACKUP -->
+        <section id="tab-users" class="tab-panel">
+          <div class="two-col">
+            <div class="card">
+              <h3>🔐 Cadastrar Novo Usuário do Painel</h3>
+              <form id="userForm" class="grid-form">
+                <input type="text" id="usrName" placeholder="Nome Completo" required />
+                <input type="email" id="usrEmail" placeholder="E-mail de Acesso" required />
+                <input type="password" id="usrPass" placeholder="Senha (mín. 6 dígitos)" minlength="6" required />
+                <select id="usrRole">
+                  <option value="recepcao">Recepção (Agenda, Clientes e Caixa)</option>
+                  <option value="profissional">Profissional (Minha Agenda & Comissões)</option>
+                  <option value="admin">Administrador Master (Acesso Total)</option>
+                </select>
+                <select id="usrStaffId" class="full"><option value="">Vincular ao Profissional (se perfil Profissional)...</option></select>
+                <button type="submit" class="btn btn-primary full">+ Criar Usuário</button>
+              </form>
+              <div class="table-wrap" id="usersTableWrap" style="margin-top:16px;"></div>
+            </div>
+
+            <div class="card">
+              <h3>🔑 Alterar Minha Senha & Backup</h3>
+              <form id="changePassForm" class="grid-form">
+                <input type="password" id="curPass" placeholder="Senha Atual" required />
+                <input type="password" id="newPass" placeholder="Nova Senha (mín. 6 dígitos)" minlength="6" required />
+                <button type="submit" class="btn btn-outline full">Atualizar Minha Senha</button>
+              </form>
+              <hr class="sep" />
+              <h4>💾 Cópia de Segurança (Banco de Dados)</h4>
+              <p class="muted" style="margin:8px 0 12px;">Baixe uma cópia completa e íntegra de todos os seus clientes, agendamentos, produtos e financeiro.</p>
+              <a href="/api/admin/backup" class="btn btn-primary btn-block" download>📥 Baixar Backup Completo (.sqlite)</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA: MANUAL & INSTALAÇÃO -->
+        <section id="tab-manual" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3>📘 Manual Operacional & Guia de Implantação</h3>
+              <button class="btn btn-outline btn-sm no-print" onclick="window.print()">🖨️ Imprimir Guia</button>
+            </div>
+            <div class="manual-content">
+              <h4>1. Visão Geral dos Módulos</h4>
+              <ul>
+                <li><strong>Site Público Dinâmico (/):</strong> Reflete instantaneamente qualquer mudança feita no Editor CMS (segmento, cores, textos, fotos, serviços, equipe e SEO).</li>
+                <li><strong>Multi-Segmento:</strong> Alterne entre <em>Barbearia</em>, <em>Beleza & Salão</em>, <em>Clínica de Estética</em> e <em>Spa & Bem-Estar</em> em 1 clique.</li>
+                <li><strong>Agenda & Reservas:</strong> Quando um agendamento é marcado como <strong>Concluído</strong>, o sistema lança automaticamente a receita e a comissão do profissional no Financeiro, credita +20 pontos ao cliente e dispara a pesquisa NPS.</li>
+                <li><strong>Agente WhatsApp:</strong> Funciona nativamente via links inteligentes <code>wa.me</code> ou conectado à Evolution API, WhatsApp Cloud API (Meta) ou n8n.</li>
+                <li><strong>Relatórios Profissionais:</strong> Gere 5 relatórios gerenciais com layout editorial pronto para impressão A4/PDF ou exportação CSV.</li>
+              </ul>
+              <h4>2. Roteiro Rápido de Implantação para Novos Clientes</h4>
+              <ol>
+                <li>Clonar/copiar os arquivos do projeto e criar o arquivo <code>.env</code> a partir de <code>.env.example</code>.</li>
+                <li>Alterar <code>JWT_SECRET</code>, <code>ADMIN_DEFAULT_EMAIL</code> e <code>ADMIN_DEFAULT_PASS</code> no <code>.env</code>.</li>
+                <li>Executar <code>npm install</code> e iniciar com <code>npm start</code> (ou PM2/Docker em produção).</li>
+                <li>Acessar <code>/admin</code>, selecionar o segmento do cliente no CMS, subir a logo e cadastrar serviços/equipe.</li>
+                <li>Configurar o número WhatsApp do cliente e testar o Simulador do Agente.</li>
+              </ol>
+              <p class="muted">Consulte os documentos completos na pasta <code>docs/</code> do projeto: <code>MANUAL_COMPLETO_SISTEMA.md</code> e <code>GUIA_INSTALACAO_CLIENTES.md</code>.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Fechamento de Comanda & Recibo Digital -->
+  <div id="checkoutModal" class="login-screen hidden" style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.65);">
+    <div class="login-card" style="max-width:480px;">
+      <div class="card-header">
+        <h3>💳 Fechamento de Comanda</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeCheckoutModal">✕</button>
+      </div>
+      <p id="checkoutApptSummary" class="muted"></p>
+      <form id="checkoutForm">
+        <input type="hidden" id="chkApptId" />
+        <div class="field">
+          <label>Forma de Pagamento</label>
+          <select id="chkPaymentMethod">
+            <option value="PIX">PIX</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Adicionar Produto Home Care (opcional)</label>
+          <select id="chkProductId"><option value="">Nenhum produto adicional</option></select>
+        </div>
+        <div class="field">
+          <label>Desconto (R$)</label>
+          <input type="number" step="0.01" id="chkDiscount" value="0" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">✓ Concluir Atendimento & Gerar Recibo</button>
+      </form>
+      <div id="receiptBox" class="hidden" style="margin-top:16px;padding:14px;border:1px dashed #9ca3af;border-radius:10px;background:#fafafa;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Pedido de Compra ao Fornecedor (WhatsApp + E-mail) -->
+  <div id="poModal" class="login-screen hidden" style="position:fixed;inset:0;z-index:510;background:rgba(0,0,0,0.65);">
+    <div class="login-card" style="max-width:520px;">
+      <div class="card-header">
+        <h3>📩 Enviar Pedido ao Fornecedor</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closePoModal">✕</button>
+      </div>
+      <p id="poSupplierInfo" class="muted" style="margin-bottom:10px;"></p>
+      <pre id="poMessagePreview" style="background:#f3f4f6;padding:12px;border-radius:10px;white-space:pre-wrap;font-family:inherit;font-size:0.85rem;margin-bottom:14px;"></pre>
+      <div class="upload-row">
+        <a id="poWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;background:#25D366;">💬 Enviar via WhatsApp</a>
+        <a id="poMailBtn" href="#" class="btn btn-outline" style="flex:1;">✉️ Enviar via E-mail</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+  <script src="/js/admin.js" type="module"></script>
+</body>
+</html>

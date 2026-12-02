@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{SEO_TITLE}}</title>
+  <meta name="description" content="{{SEO_DESCRIPTION}}" />
+  <meta name="keywords" content="{{SEO_KEYWORDS}}" />
+  <link rel="canonical" href="{{CANONICAL_URL}}" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <!-- Open Graph / Redes Sociais -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{OG_TITLE}}" />
+  <meta property="og:description" content="{{OG_DESCRIPTION}}" />
+  <meta property="og:image" content="{{OG_IMAGE}}" />
+  <meta property="og:url" content="{{CANONICAL_URL}}" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Dados Estruturados Schema.org (JSON-LD Dinâmico por Segmento) -->
+  <script type="application/ld+json">{{JSON_LD}}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <!-- Faixa Promocional Dinâmica (Controlada no Dashboard) -->
+  <div id="promoBannerBar" class="promo-banner hidden"></div>
+
+  <!-- Cabeçalho Fixo Responsivo -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand-link" id="brandLink">
+        <span class="brand-logo-wrap" id="brandLogoWrap">✦</span>
+        <div>
+          <strong class="brand-name" id="brandName">Carregando...</strong>
+          <small class="brand-segment-tag" id="brandSegmentTag"></small>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#servicos" id="navServicesLabel">Serviços</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#planos">Clube VIP</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#equipe" id="navStaffLabel">Equipe</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#depoimentos">Avaliações</a>
+        <a href="#faq">Dúvidas</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost-sm" id="openCartBtn" title="Carrinho de Compras">🛒 <span id="cartBadgeCount">0</span></button>
+        <button type="button" class="btn-ghost-sm" id="openLoyaltyBtn" title="Minha Agenda, Pedidos e Pontos">👤 Minha Área</button>
+        <a href="/admin" class="btn-ghost-sm" title="Acessar Painel Administrativo">Painel</a>
+        <button class="btn-primary" id="headerCtaBtn">Agendar Agora</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Dinâmico -->
+  <section class="hero" id="inicio">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <span class="hero-badge" id="heroBadge"></span>
+      <h1 class="hero-title" id="heroTitle"></h1>
+      <p class="hero-subtitle" id="heroSubtitle"></p>
+      <div class="hero-cta-group">
+        <button class="btn-primary btn-lg" id="heroPrimaryCta">Agendar Agora</button>
+        <a href="#servicos" class="btn-outline btn-lg" id="heroSecondaryCta">Conhecer Serviços</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra de Métricas / Autoridade -->
+  <section class="stats-bar">
+    <div class="container stats-grid">
+      <div class="stat-item">
+        <strong id="statYears">12+</strong>
+        <span>Anos de Excelência</span>
+      </div>
+      <div class="stat-item">
+        <strong id="statClients">8.500+</strong>
+        <span>Clientes Satisfeitos</span>
+      </div>
+      <div class="stat-item">
+        <strong id="statRating">4.9 ★</strong>
+        <span>Avaliação Média</span>
+      </div>
+      <div class="stat-item">
+        <strong>24/7</strong>
+        <span>Agendamento & WhatsApp</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo Dinâmico de Serviços & Procedimentos -->
+  <section class="section" id="servicos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Menu Exclusivo</span>
+        <h2 id="servicesSectionTitle">Nossos Serviços</h2>
+        <p class="section-sub">Escolha a experiência ideal e faça seu agendamento online em segundos.</p>
+      </div>
+      <div class="filter-pills" id="serviceFilters"></div>
+      <div class="cards-grid" id="servicesGrid"></div>
+    </div>
+  </section>
+
+  <!-- Vitrine de Produtos Home Care -->
+  <section class="section section-alt" id="produtos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Home Care & Cuidados</span>
+        <h2>Nossa Linha de Produtos</h2>
+        <p class="section-sub">Leve a qualidade do salão para casa. Reserve para retirar no seu próximo atendimento ou peça via WhatsApp.</p>
+      </div>
+      <div class="cards-grid" id="productsPublicGrid"></div>
+    </div>
+  </section>
+
+  <!-- Clubes VIP & Vale-Presente Digital -->
+  <section class="section" id="planos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Assinaturas & Presentes</span>
+        <h2>Clubes VIP & Vale-Presente</h2>
+        <p class="section-sub">Assine um plano mensal com benefícios exclusivos ou presenteie alguém especial.</p>
+      </div>
+      <div class="cards-grid" id="plansPublicGrid"></div>
+      <div style="text-align:center;margin-top:28px;">
+        <button type="button" class="btn-outline btn-lg" id="openGiftCardBtn">🎁 Gerar Vale-Presente Digital (Gift Card)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sobre a Marca -->
+  <section class="section section-alt" id="sobre">
+    <div class="container about-grid">
+      <div class="about-image-wrap">
+        <img id="aboutImage" src="" alt="Sobre nós" loading="lazy" />
+      </div>
+      <div class="about-text">
+        <span class="section-kicker">Nossa História</span>
+        <h2 id="aboutTitle"></h2>
+        <p id="aboutDescription"></p>
+        <div class="about-highlights">
+          <div class="highlight-pill">✓ Profissionais Certificados</div>
+          <div class="highlight-pill">✓ Confirmação Instantânea via WhatsApp</div>
+          <div class="highlight-pill">✓ Ambiente Climatizado & VIP</div>
+        </div>
+        <button class="btn-primary" id="aboutCtaBtn">Reservar Experiência</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equipe / Profissionais -->
+  <section class="section" id="equipe">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Especialistas</span>
+        <h2 id="staffSectionTitle">Nossa Equipe</h2>
+      </div>
+      <div class="staff-grid" id="staffGrid"></div>
+    </div>
+  </section>
+
+  <!-- Galeria de Imagens -->
+  <section class="section section-alt" id="galeria">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Portfólio & Estrutura</span>
+        <h2>Galeria</h2>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- Depoimentos -->
+  <section class="section" id="depoimentos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Prova Social</span>
+        <h2>O Que Nossos Clientes Dizem</h2>
+        <button type="button" class="btn-outline" id="openReviewBtn" style="margin-top:12px;">⭐ Deixar Minha Avaliação</button>
+      </div>
+      <div class="testimonials-grid" id="testimonialsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Perguntas Frequentes (FAQ) -->
+  <section class="section section-alt" id="faq">
+    <div class="container container-narrow">
+      <div class="section-header">
+        <span class="section-kicker">Tire suas Dúvidas</span>
+        <h2>Perguntas Frequentes</h2>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- Contato & Rodapé -->
+  <footer class="site-footer" id="contato">
+    <div class="container footer-grid">
+      <div>
+        <h3 id="footerBrandName"></h3>
+        <p id="footerSlogan"></p>
+      </div>
+      <div>
+        <h4>Contato & Localização</h4>
+        <p id="footerAddress"></p>
+        <p id="footerPhone"></p>
+        <p id="footerEmail"></p>
+      </div>
+      <div>
+        <h4>Horário de Funcionamento</h4>
+        <p id="footerHours"></p>
+        <div class="social-links" id="footerSocials"></div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="currentYear"></span> <span id="footerCopyBrand"></span>. Todos os direitos reservados.</span>
+      <a href="/admin">Acesso Administrativo</a>
+    </div>
+  </footer>
+
+  <!-- Botão Flutuante WhatsApp & Concierge Digital IA -->
+  <div class="concierge-fab-group">
+    <button type="button" class="concierge-toggle-btn" id="conciergeToggleBtn" aria-label="Abrir Concierge Digital">
+      ✨ Concierge Online
+    </button>
+    <a href="#" class="whatsapp-float" id="whatsappFloatBtn" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp">
+      <span>💬</span>
+      <span class="wa-label">WhatsApp</span>
+    </a>
+  </div>
+
+  <!-- Widget Chat Concierge Digital (Conectado ao Agente de Automação) -->
+  <div class="concierge-widget hidden" id="conciergeWidget" aria-label="Concierge Digital">
+    <div class="concierge-header">
+      <div>
+        <strong id="conciergeBrandTitle">Concierge Digital</strong>
+        <small>Resposta instantânea 24/7</small>
+      </div>
+      <button type="button" class="concierge-close" id="conciergeCloseBtn">✕</button>
+    </div>
+    <div class="concierge-messages" id="conciergeMessages">
+      <div class="c-msg c-bot">Olá! 👋 Sou o Concierge Digital. Pergunte sobre <strong>serviços, valores, horários, endereço</strong> ou diga <strong>agendar</strong>!</div>
+    </div>
+    <form class="concierge-form" id="conciergeForm">
+      <input type="text" id="conciergeInput" placeholder="Digite sua dúvida..." required />
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <!-- Barra Persistente Mobile de Alta Conversão -->
+  <div class="mobile-sticky-bar">
+    <a href="#" id="mobileStickyWa" class="btn-outline btn-sm" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+    <button type="button" class="btn-primary btn-sm" id="mobileStickyBook">Garantir Horário</button>
+  </div>
+
+  <!-- Modal de Agendamento / Reserva em 3 Passos -->
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeBookingModal" aria-label="Fechar">✕</button>
+      <div class="modal-header">
+        <span class="section-kicker" id="modalKicker">Agendamento Online</span>
+        <h3 id="modalTitle">Reserve seu Horário</h3>
+      </div>
+
+      <form id="bookingForm" class="booking-form">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label id="labelService">Selecione um ou mais Procedimentos</label>
+            <div id="multiServiceList" class="multi-service-list"></div>
+            <div class="booking-summary-bar" id="bookingSummaryBar">
+              <span id="summaryCount">0 procedimentos</span>
+              <strong id="summaryTotal">Total: R$ 0,00</strong>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bookStaff" id="labelStaff">Profissional</label>
+            <select id="bookStaff"></select>
+          </div>
+          <div class="form-group">
+            <label for="bookDate">Data</label>
+            <input type="date" id="bookDate" required />
+          </div>
+          <div class="form-group full">
+            <label>Horários em Tempo Real (Disponibilidade para a Duração Total)</label>
+            <input type="hidden" id="bookTime" value="" required />
+            <div class="time-slots-wrap" id="timeSlotPills"></div>
+            <div id="waitlistBox" class="hidden" style="margin-top:10px;padding:10px;border-radius:10px;border:1px dashed var(--primary);font-size:0.84rem;">
+              <strong>🔔 Dia lotado para esta duração!</strong> Preencha seu nome e WhatsApp abaixo e clique para entrar na Lista de Espera:
+              <button type="button" class="btn-outline btn-block" id="joinWaitlistBtn" style="margin-top:8px;">Entrar na Lista de Espera</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bookName">Seu Nome Completo</label>
+            <input type="text" id="bookName" placeholder="Ex: João Silva" required />
+          </div>
+          <div class="form-group">
+            <label for="bookPhone">WhatsApp (com DDD)</label>
+            <input type="tel" id="bookPhone" placeholder="(11) 99999-9999" required />
+          </div>
+          <div class="form-group full">
+            <label for="bookCoupon">Cupom Promocional (opcional — ex: BEMVINDO10)</label>
+            <div class="coupon-row">
+              <input type="text" id="bookCoupon" placeholder="Digite seu cupom" />
+              <button type="button" class="btn-outline" id="applyCouponBtn">Aplicar</button>
+            </div>
+            <small id="couponFeedback" class="coupon-feedback"></small>
+          </div>
+          <div class="form-group full">
+            <label for="bookNotes">Observações ou Preferências (opcional)</label>
+            <textarea id="bookNotes" rows="2" placeholder="Ex: Preferência de corte, alergias, horário de chegada..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-block" id="submitBookingBtn">Confirmar Agendamento</button>
+      </form>
+
+      <div id="bookingSuccessBox" class="booking-success hidden">
+        <div class="success-icon">✓</div>
+        <h4>Solicitação Registrada com Sucesso!</h4>
+        <p id="bookingSuccessMsg"></p>
+        <a id="bookingWaConfirmBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp btn-block">
+          Enviar Confirmação no WhatsApp
+        </a>
+        <button type="button" class="btn-outline btn-block" id="newBookingResetBtn">Fazer Novo Agendamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Portal do Cliente (Minha Agenda & Fidelidade) -->
+  <div class="modal-backdrop" id="loyaltyModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeLoyaltyModal">✕</button>
+      <div class="modal-header">
+        <span class="section-kicker">Área do Cliente</span>
+        <h3>Minha Agenda & Fidelidade</h3>
+      </div>
+      <form id="loyaltyForm" class="coupon-row" style="margin-bottom:16px;">
+        <input type="tel" id="loyaltyPhone" placeholder="Digite seu WhatsApp com DDD" required />
+        <button type="submit" class="btn-primary">Acessar</button>
+      </form>
+      <div id="loyaltyResult" class="loyalty-result hidden"></div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid var(--border);" />
+      <form id="trackOrderForm" class="coupon-row" style="margin-bottom:10px;">
+        <input type="text" id="trackOrderCode" placeholder="Rastrear Pedido (ex: PED-12345)" required />
+        <button type="submit" class="btn-outline">Rastrear</button>
+      </form>
+      <div id="trackOrderResult" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Drawer Lateral do Carrinho de Compras & Entrega -->
+  <div class="cart-backdrop hidden" id="cartBackdrop"></div>
+  <aside class="cart-drawer hidden" id="cartDrawer" aria-label="Carrinho de Compras">
+    <div class="cart-header">
+      <h3>🛒 Seu Carrinho</h3>
+      <button type="button" class="modal-close" id="closeCartBtn">✕</button>
+    </div>
+    <div class="free-ship-bar">
+      <small id="freeShipText">Faltam R$ 200,00 para Frete Grátis!</small>
+      <div class="free-ship-track"><div class="free-ship-fill" id="freeShipFill"></div></div>
+    </div>
+    <div class="cart-items" id="cartItemsList"></div>
+    <form id="cartCheckoutForm" class="cart-checkout">
+      <div class="form-group">
+        <label>Modalidade de Entrega</label>
+        <select id="cartDeliveryType">
+          <option value="entrega">🚚 Receber em Casa (Frete R$ 15 ou Grátis +R$ 200)</option>
+          <option value="retirada">🏪 Retirar Grátis no Salão</option>
+        </select>
+      </div>
+      <div class="form-group" id="cartAddressGroup">
+        <label for="cartAddress">Endereço Completo (Rua, Nº, Bairro)</label>
+        <input type="text" id="cartAddress" placeholder="Ex: Av. Paulista, 1000 - Apto 42" />
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="form-group">
+          <label for="cartClientName">Seu Nome</label>
+          <input type="text" id="cartClientName" required />
+        </div>
+        <div class="form-group">
+          <label for="cartClientPhone">WhatsApp</label>
+          <input type="tel" id="cartClientPhone" placeholder="(11) 99999-9999" required />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="cartPaymentMethod">Forma de Pagamento</label>
+        <select id="cartPaymentMethod">
+          <option value="PIX">PIX</option>
+          <option value="Cartão na Entrega">Cartão na Entrega</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
+      </div>
+      <div class="cart-totals" id="cartTotalsBox"></div>
+      <button type="submit" class="btn-primary btn-block">Finalizar Pedido Online</button>
+    </form>
+    <div id="cartSuccessBox" class="booking-success hidden" style="padding:18px;">
+      <div class="success-icon">📦</div>
+      <h4 id="cartOrderCodeTitle"></h4>
+      <div id="orderTrackingTimeline" class="tracking-timeline"></div>
+      <a id="cartOrderWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp btn-block">Enviar Pedido no WhatsApp</a>
+    </div>
+  </aside>
+
+  <!-- Modal Vale-Presente Digital (Gift Card) -->
+  <div class="modal-backdrop" id="giftCardModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeGiftCardModal">✕</button>
+      <div class="modal-header">
+        <span class="section-kicker">Presente Inesquecível</span>
+        <h3>🎁 Vale-Presente Digital</h3>
+      </div>
+      <form id="giftCardForm" class="booking-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="gcRecipient">Nome do Presenteado</label>
+            <input type="text" id="gcRecipient" required />
+          </div>
+          <div class="form-group">
+            <label for="gcSender">Seu Nome</label>
+            <input type="text" id="gcSender" required />
+          </div>
+          <div class="form-group full">
+            <label for="gcAmount">Valor do Vale-Presente (R$)</label>
+            <input type="number" id="gcAmount" min="20" step="10" value="150" required />
+          </div>
+          <div class="form-group full">
+            <label for="gcMessage">Mensagem Especial (opcional)</label>
+            <textarea id="gcMessage" rows="2" placeholder="Ex: Feliz aniversário! Aproveite seu momento VIP."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-block">Gerar Código do Vale-Presente</button>
+      </form>
+      <div id="giftCardResult" class="booking-success hidden">
+        <div class="success-icon">🎁</div>
+        <h4 id="gcResultCode"></h4>
+        <p id="gcResultMsg"></p>
+        <a id="gcWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp btn-block">Enviar Vale-Presente no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Avaliação do Cliente -->
+  <div class="modal-backdrop" id="reviewModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeReviewModal">✕</button>
+      <div class="modal-header">
+        <span class="section-kicker">Sua Opinião Importa</span>
+        <h3>⭐ Deixe Sua Avaliação</h3>
+      </div>
+      <form id="reviewForm" class="booking-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="revAuthor">Seu Nome</label>
+            <input type="text" id="revAuthor" required />
+          </div>
+          <div class="form-group">
+            <label for="revRating">Nota</label>
+            <select id="revRating">
+              <option value="5">★★★★★ (5 estrelas)</option>
+              <option value="4">★★★★☆ (4 estrelas)</option>
+              <option value="3">★★★☆☆ (3 estrelas)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="revService">Procedimento Realizado</label>
+            <input type="text" id="revService" placeholder="Ex: Corte & Barba, Limpeza de Pele" />
+          </div>
+          <div class="form-group full">
+            <label for="revContent">Seu Comentário</label>
+            <textarea id="revContent" rows="3" required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-block">Publicar Avaliação</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox da Galeria -->
+  <div class="modal-backdrop" id="lightboxModal" aria-hidden="true">
+    <div class="lightbox-wrap">
+      <button class="modal-close" id="closeLightbox">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script src="/js/site.js" type="module"></script>
+</body>
+</html>

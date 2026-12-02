@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link na Bio | Acesso Rápido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --primary: #C89B3C; --bg: #0F0F12; --surface: #1A1A20; --text: #F4F4F5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 36px 18px;
+    }
+    .bio-wrap { width: 100%; max-width: 440px; text-align: center; }
+    .bio-avatar {
+      width: 92px; height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      font-weight: 700;
+      overflow: hidden;
+      border: 3px solid var(--primary);
+    }
+    .bio-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    h1 { font-size: 1.4rem; margin-bottom: 6px; }
+    p { opacity: 0.78; font-size: 0.9rem; margin-bottom: 26px; }
+    .bio-links { display: flex; flex-direction: column; gap: 12px; }
+    .bio-btn {
+      display: block;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .bio-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .bio-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .bio-footer { margin-top: 28px; font-size: 0.78rem; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <main class="bio-wrap">
+    <div class="bio-avatar" id="bioAvatar">✦</div>
+    <h1 id="bioName">Carregando...</h1>
+    <p id="bioSlogan"></p>
+    <div class="bio-links">
+      <a href="/#servicos" class="bio-btn primary">📅 Agendar Horário Online</a>
+      <a href="/#produtos" class="bio-btn">🛍️ Loja Online & Produtos</a>
+      <a href="/#planos" class="bio-btn">💎 Clube VIP & Vale-Presente</a>
+      <a href="#" id="bioWaBtn" target="_blank" rel="noopener" class="bio-btn">💬 Falar no WhatsApp</a>
+      <a href="/#contato" class="bio-btn">📍 Endereço & Horários</a>
+    </div>
+    <div class="bio-footer" id="bioAddress"></div>
+  </main>
+  <script type="module">
+    const resp = await fetch('/api/public/site');
+    const { settings } = await resp.json();
+    const t = settings.theme || {};
+    const root = document.documentElement;
+    if (t.primary) root.style.setProperty('--primary', t.primary);
+    if (t.background) root.style.setProperty('--bg', t.background);
+    if (t.surface) root.style.setProperty('--surface', t.surface);
+    if (t.text) root.style.setProperty('--text', t.text);
+
+    document.title = `${settings.brand?.name || 'AuraStudio'} | Links`;
+    document.getElementById('bioName').textContent = settings.brand?.name || '';
+    document.getElementById('bioSlogan').textContent = settings.brand?.slogan || '';
+    document.getElementById('bioAddress').textContent = settings.contact?.address || '';
+    if (settings.brand?.logoUrl) {
+      document.getElementById('bioAvatar').innerHTML = `<img src="${settings.brand.logoUrl}" alt="Logo" />`;
+    }
+    const waNum = String(settings.contact?.whatsapp || '').replace(/\D/g, '');
+    document.getElementById('bioWaBtn').href = `https://wa.me/${waNum}?text=${encodeURIComponent(settings.whatsapp?.autoGreeting || 'Olá!')}`;
+  </script>
+</body>
+</html>
